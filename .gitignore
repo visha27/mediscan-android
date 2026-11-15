@@ -1,0 +1,51 @@
+# Built application files
+*.apk
+*.aar
+*.aab
+*.ap_
+*.dex
+
+# Files for the ART/Dalvik VM & Java bytecode
+*.class
+
+# Log files
+*.log
+
+# Android Studio Navigation editor temp files
+.navigation/
+
+# Android Studio / IntelliJ IDEA
+*.iml
+.idea/
+.idea/caches/
+.idea/libraries/
+.idea/modules.xml
+.idea/workspace.xml
+.idea/navEditor.xml
+.idea/assetWizardSettings.xml
+*.iws
+*.ipr
+out/
+
+# Gradle files
+.gradle/
+build/
+*/build/
+
+# Local configuration file (SDK location, machine-specific paths)
+local.properties
+
+# Android Studio captures folder
+captures/
+
+# NDK / C++ build files
+.externalNativeBuild
+.cxx/
+
+# OS specific files
+.DS_Store
+Thumbs.db
+
+# Signing & Keystore files
+*.jks
+*.keystore
