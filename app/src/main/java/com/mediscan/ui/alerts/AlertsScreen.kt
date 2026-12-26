@@ -5,11 +5,12 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.NotificationsActive
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -21,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mediscan.data.dto.AlertDto
+import com.mediscan.ui.components.MediScanPullToRefreshBox
 import com.mediscan.ui.components.MediScanTopBar
 import com.mediscan.ui.theme.*
 import com.mediscan.utils.Constants
@@ -37,21 +39,14 @@ fun AlertsScreen(
         topBar = {
             MediScanTopBar(
                 title = "Safety & Recall Alerts",
-                onBackClick = onBack,
-                actions = {
-                    IconButton(onClick = { alertsViewModel.loadAlerts() }) {
-                        Icon(
-                            imageVector = Icons.Default.Refresh,
-                            contentDescription = "Refresh",
-                            tint = TextSecondary
-                        )
-                    }
-                }
+                onBackClick = onBack
             )
         },
         containerColor = SlateBackground
     ) { padding ->
-        Box(
+        MediScanPullToRefreshBox(
+            isRefreshing = alertsState is Resource.Loading,
+            onRefresh = { alertsViewModel.loadAlerts() },
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
@@ -66,6 +61,7 @@ fun AlertsScreen(
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
+                            .verticalScroll(rememberScrollState())
                             .padding(24.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
@@ -92,6 +88,7 @@ fun AlertsScreen(
                         Column(
                             modifier = Modifier
                                 .fillMaxSize()
+                                .verticalScroll(rememberScrollState())
                                 .padding(24.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center

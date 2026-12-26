@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.mediscan.data.dto.ReportDto
 import com.mediscan.ui.components.InfoBanner
+import com.mediscan.ui.components.MediScanPullToRefreshBox
 import com.mediscan.ui.components.MediScanTopBar
 import com.mediscan.ui.components.PrimaryButton
 import com.mediscan.ui.components.StatusBadge
@@ -70,7 +71,7 @@ fun ReportScreen(
             TabRow(
                 selectedTabIndex = selectedTab,
                 containerColor = SlateSurface,
-                contentColor = TealLight
+                contentColor = TealPrimary
             ) {
                 Tab(
                     selected = selectedTab == 0,
@@ -93,7 +94,8 @@ fun ReportScreen(
                 )
             } else {
                 MyReportsTab(
-                    myReportsState = myReportsState
+                    myReportsState = myReportsState,
+                    onRefresh = { reportViewModel.loadMyReports() }
                 )
             }
         }
@@ -275,37 +277,56 @@ private fun SubmitReportTab(
 
 @Composable
 private fun MyReportsTab(
-    myReportsState: Resource<*>
+    myReportsState: Resource<*>,
+    onRefresh: () -> Unit
 ) {
-    when (myReportsState) {
-        is Resource.Loading -> {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = TealPrimary)
-            }
-        }
-        is Resource.Error -> {
-            Box(modifier = Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
-                Text(text = myReportsState.message, color = RedDanger)
-            }
-        }
-        is Resource.Success -> {
-            val list = (myReportsState.data as com.mediscan.data.dto.MyReportsResponse).data ?: emptyList()
-            if (list.isEmpty()) {
-                Box(modifier = Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
-                    Text(text = "You haven't submitted any reports yet.", color = TextSecondary)
+    MediScanPullToRefreshBox(
+        isRefreshing = myReportsState is Resource.Loading,
+        onRefresh = onRefresh,
+        modifier = Modifier.fillMaxSize()
+    ) {
+        when (myReportsState) {
+            is Resource.Loading -> {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = TealPrimary)
                 }
-            } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize().padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+            }
+            is Resource.Error -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(24.dp),
+                    contentAlignment = Alignment.Center
                 ) {
-                    items(list) { report ->
-                        ReportCard(report = report)
+                    Text(text = myReportsState.message, color = RedDanger)
+                }
+            }
+            is Resource.Success -> {
+                val list = (myReportsState.data as com.mediscan.data.dto.MyReportsResponse).data ?: emptyList()
+                if (list.isEmpty()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState())
+                            .padding(24.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(text = "You haven't submitted any reports yet.", color = TextSecondary)
+                    }
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize().padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        items(list) { report ->
+                            ReportCard(report = report)
+                        }
                     }
                 }
             }
+            is Resource.Idle -> {}
         }
-        is Resource.Idle -> {}
     }
 }
 

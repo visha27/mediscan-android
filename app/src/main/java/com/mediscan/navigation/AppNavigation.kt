@@ -1,8 +1,13 @@
 package com.mediscan.navigation
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
@@ -12,6 +17,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.mediscan.ui.alerts.AlertsScreen
 import com.mediscan.ui.alerts.AlertsViewModel
+import com.mediscan.ui.auth.AuthSessionState
 import com.mediscan.ui.auth.AuthViewModel
 import com.mediscan.ui.auth.LoginScreen
 import com.mediscan.ui.auth.RegisterScreen
@@ -38,8 +44,20 @@ fun AppNavigation() {
     val reportViewModel: ReportViewModel = viewModel(factory = factory)
     val alertsViewModel: AlertsViewModel = viewModel(factory = factory)
 
-    val token by authViewModel.authToken.collectAsState()
-    val startDestination = if (!token.isNullOrBlank()) Screen.Home.route else Screen.Login.route
+    val sessionState by authViewModel.sessionState.collectAsState()
+
+    if (sessionState is AuthSessionState.Loading) {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator()
+        }
+        return
+    }
+
+    val startDestination = if (sessionState is AuthSessionState.Authenticated) {
+        Screen.Home.route
+    } else {
+        Screen.Login.route
+    }
 
     NavHost(
         navController = navController,

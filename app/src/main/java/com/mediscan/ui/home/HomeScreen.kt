@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.sp
 import com.mediscan.ui.alerts.AlertsViewModel
 import com.mediscan.ui.auth.AuthViewModel
 import com.mediscan.ui.components.InfoBanner
+import com.mediscan.ui.components.MediScanPullToRefreshBox
 import com.mediscan.ui.components.MediScanTopBar
 import com.mediscan.ui.theme.*
 import com.mediscan.utils.Constants
@@ -88,13 +89,19 @@ fun HomeScreen(
         },
         containerColor = SlateBackground
     ) { padding ->
-        Column(
+        MediScanPullToRefreshBox(
+            isRefreshing = alertsState is Resource.Loading,
+            onRefresh = { alertsViewModel.loadAlerts() },
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(20.dp)
         ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(20.dp)
+            ) {
             // User Greeting Header
             val userName = currentUser?.name ?: "User"
             Row(
@@ -291,6 +298,7 @@ fun HomeScreen(
                 text = "Health Tip: Always inspect packaging for tampering, spelling errors, and inconsistent lot numbers before taking medication.",
                 isWarning = false
             )
+            }
         }
     }
 }

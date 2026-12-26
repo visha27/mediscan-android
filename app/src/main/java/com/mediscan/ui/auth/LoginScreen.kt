@@ -1,5 +1,6 @@
 package com.mediscan.ui.auth
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -17,8 +18,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -26,6 +29,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.mediscan.R
 import com.mediscan.ui.components.InfoBanner
 import com.mediscan.ui.components.PrimaryButton
 import com.mediscan.ui.theme.*
@@ -69,10 +73,18 @@ fun LoginScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 // Header Branding
+                Image(
+                    painter = painterResource(id = R.drawable.ic_launcher_foreground),
+                    contentDescription = "MediScan Logo",
+                    modifier = Modifier
+                        .size(88.dp)
+                        .clip(RoundedCornerShape(22.dp))
+                )
+                Spacer(modifier = Modifier.height(12.dp))
                 Text(
                     text = "MediScan",
                     style = MaterialTheme.typography.headlineLarge,
-                    color = TealLight,
+                    color = TealPrimary,
                     fontWeight = FontWeight.ExtraBold,
                     letterSpacing = 1.sp
                 )

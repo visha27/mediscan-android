@@ -10,8 +10,15 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+
+sealed interface AuthSessionState {
+    data object Loading : AuthSessionState
+    data object Unauthenticated : AuthSessionState
+    data class Authenticated(val token: String) : AuthSessionState
+}
 
 class AuthViewModel(private val authRepository: AuthRepository) : ViewModel() {
     val currentUser: StateFlow<UserDto?> = authRepository.currentUser
@@ -19,6 +26,13 @@ class AuthViewModel(private val authRepository: AuthRepository) : ViewModel() {
 
     val authToken: StateFlow<String?> = authRepository.authToken
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    val sessionState: StateFlow<AuthSessionState> = authRepository.authToken
+        .map { token ->
+            if (!token.isNullOrBlank()) AuthSessionState.Authenticated(token)
+            else AuthSessionState.Unauthenticated
+        }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, AuthSessionState.Loading)
 
     private val _loginState = MutableStateFlow<Resource<AuthResponse>>(Resource.Idle)
     val loginState: StateFlow<Resource<AuthResponse>> = _loginState.asStateFlow()
