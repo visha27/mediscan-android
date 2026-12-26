@@ -5,11 +5,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -19,6 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mediscan.data.dto.ScanHistoryItem
+import com.mediscan.ui.components.MediScanPullToRefreshBox
 import com.mediscan.ui.components.MediScanTopBar
 import com.mediscan.ui.components.StatusBadge
 import com.mediscan.ui.theme.*
@@ -36,21 +38,14 @@ fun HistoryScreen(
         topBar = {
             MediScanTopBar(
                 title = "Scan History",
-                onBackClick = onBack,
-                actions = {
-                    IconButton(onClick = { historyViewModel.loadHistory() }) {
-                        Icon(
-                            imageVector = Icons.Default.Refresh,
-                            contentDescription = "Refresh",
-                            tint = TextSecondary
-                        )
-                    }
-                }
+                onBackClick = onBack
             )
         },
         containerColor = SlateBackground
     ) { padding ->
-        Box(
+        MediScanPullToRefreshBox(
+            isRefreshing = historyState is Resource.Loading,
+            onRefresh = { historyViewModel.loadHistory() },
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
@@ -65,6 +60,7 @@ fun HistoryScreen(
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
+                            .verticalScroll(rememberScrollState())
                             .padding(24.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
@@ -91,6 +87,7 @@ fun HistoryScreen(
                         Column(
                             modifier = Modifier
                                 .fillMaxSize()
+                                .verticalScroll(rememberScrollState())
                                 .padding(24.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center

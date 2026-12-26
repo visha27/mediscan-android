@@ -20,14 +20,21 @@ data class UserDto(
     @SerializedName("role") val role: String?
 )
 
-data class AuthResponse(
-    @SerializedName("success") val success: Boolean,
-    @SerializedName("message") val message: String?,
+data class AuthData(
     @SerializedName("token") val token: String?,
     @SerializedName("user") val user: UserDto?
 )
 
+data class AuthResponse(
+    @SerializedName("success") val success: Boolean,
+    @SerializedName("message") val message: String?,
+    @SerializedName("token") val token: String? = null,
+    @SerializedName("user") val user: UserDto? = null,
+    @SerializedName("data") val data: AuthData? = null
+)
+
 data class MeResponse(
     @SerializedName("success") val success: Boolean,
-    @SerializedName("user") val user: UserDto?
+    @SerializedName("user") val user: UserDto? = null,
+    @SerializedName("data") val data: UserDto? = null
 )

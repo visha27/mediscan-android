@@ -20,8 +20,10 @@ class AuthRepository(
             val response = apiService.login(LoginRequest(email.trim(), pass))
             if (response.isSuccessful && response.body() != null) {
                 val body = response.body()!!
-                if (body.success && !body.token.isNullOrBlank()) {
-                    tokenManager.saveAuthData(body.token, body.user)
+                val resolvedToken = body.token ?: body.data?.token
+                val resolvedUser = body.user ?: body.data?.user
+                if (body.success && !resolvedToken.isNullOrBlank()) {
+                    tokenManager.saveAuthData(resolvedToken, resolvedUser)
                 }
                 Resource.Success(body)
             } else {
@@ -38,8 +40,10 @@ class AuthRepository(
             val response = apiService.register(RegisterRequest(name.trim(), email.trim(), pass))
             if (response.isSuccessful && response.body() != null) {
                 val body = response.body()!!
-                if (body.success && !body.token.isNullOrBlank()) {
-                    tokenManager.saveAuthData(body.token, body.user)
+                val resolvedToken = body.token ?: body.data?.token
+                val resolvedUser = body.user ?: body.data?.user
+                if (body.success && !resolvedToken.isNullOrBlank()) {
+                    tokenManager.saveAuthData(resolvedToken, resolvedUser)
                 }
                 Resource.Success(body)
             } else {
@@ -57,7 +61,8 @@ class AuthRepository(
         return try {
             val response = apiService.getMe()
             if (response.isSuccessful && response.body()?.success == true) {
-                response.body()?.user?.let { tokenManager.saveAuthData(token, it) }
+                val resolvedUser = response.body()?.user ?: response.body()?.data
+                resolvedUser?.let { tokenManager.saveAuthData(token, it) }
                 true
             } else {
                 false

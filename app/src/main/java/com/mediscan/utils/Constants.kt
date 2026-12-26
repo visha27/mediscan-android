@@ -7,7 +7,7 @@ object Constants {
      * - Physical Device via Wi-Fi: "http://<HOST_IP>:5000/api/" (e.g. "http://192.168.1.5:5000/api/")
      * - Production: Update with your deployed backend server URL
      */
-    const val BASE_URL = "http://localhost:5000/api/"
+    const val BASE_URL = "http://10.0.2.2:5000/api/"
 
     const val DATASTORE_PREFS_NAME = "mediscan_preferences"
     const val KEY_AUTH_TOKEN = "jwt_auth_token"
